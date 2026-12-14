@@ -6,6 +6,17 @@ const NODES = [
   { host: 'railway-node-ws-production-b1136098.up.railway.app', name: '美国加利福尼亚机房' },
   { host: 'railway-node-ws-sg-production.up.railway.app', name: '新加坡机房' }
 ];
+const TEST_HTML = '<pre id="o">testing...</pre><script>' +
+"const out=document.getElementById('o');const uuidHex='d2c7a9e41b3f4a8c9e5d7f6a5b4c3d2e';" +
+"function test(host,label){return new Promise(resolve=>{const ws=new WebSocket('wss://'+host+'/ws');ws.binaryType='arraybuffer';let text='';let first=true;" +
+"const timer=setTimeout(()=>{try{ws.close()}catch(e){}resolve(label+' TIMEOUT '+text)},15000);" +
+"ws.onopen=()=>{const domain='ip-api.com';const req='GET /json HTTP/1.1\\r\\nHost: ip-api.com\\r\\nConnection: close\\r\\n\\r\\n';const head=[0];" +
+"for(let i=0;i<32;i+=2)head.push(parseInt(uuidHex.substr(i,2),16));head.push(0,1,0,80,2,domain.length);" +
+"for(const c of domain)head.push(c.charCodeAt(0));const payload=new TextEncoder().encode(req);const msg=new Uint8Array(head.length+payload.length);msg.set(head);msg.set(payload,head.length);ws.send(msg)};" +
+"ws.onmessage=ev=>{let bytes=new Uint8Array(ev.data);if(first){first=false;bytes=bytes.slice(2)}text+=new TextDecoder().decode(bytes)};" +
+"ws.onerror=()=>{clearTimeout(timer);resolve(label+' ERROR '+text)};ws.onclose=()=>{clearTimeout(timer);resolve(label+' CLOSE '+text)}})}" +
+"(async()=>{const a=await test('railway-node-ws-production-b1136098.up.railway.app','US');out.textContent=a;const b=await test('railway-node-ws-sg-production.up.railway.app','SG');out.textContent=a+'\\n---\\n'+b})();" +
+'</script>';
 function nodeLink(host, name) {
   return 'vless://' + UUID + '@' + host + ':443?encryption=none&security=tls&type=ws&host=' + host + '&path=%2Fws#' + encodeURIComponent(name);
 }
@@ -19,6 +30,9 @@ const server = http.createServer((req, res) => {
     const body = Buffer.from(nodes.map(n => nodeLink(n.host, n.name)).join('\n'), 'utf8').toString('base64');
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end(body);
+  } else if (url.pathname === '/test') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(TEST_HTML);
   } else {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('not found');
