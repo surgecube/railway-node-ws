@@ -2,7 +2,10 @@ const http = require('http');
 const net = require('net');
 const crypto = require('crypto');
 const UUID = process.env.UUID || 'd2c7a9e4-1b3f-4a8c-9e5d-7f6a5b4c3d2e';
-const NODES = [];
+const NODES = [
+  { host: 'railway-node-ws-production-b1136098.up.railway.app', name: '美国加利福尼亚机房' },
+  { host: 'railway-node-ws-sg-production.up.railway.app', name: '新加坡机房' }
+];
 function nodeLink(host, name) {
   return 'vless://' + UUID + '@' + host + ':443?encryption=none&security=tls&type=ws&host=' + host + '&path=%2Fws#' + encodeURIComponent(name);
 }
